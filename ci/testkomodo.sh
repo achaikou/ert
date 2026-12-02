@@ -72,6 +72,52 @@ run_everest_eightcells_test() {
 
     return $STATUS
 }
+  
+  run_ert_with_sim2seis_integration() {
+    # It is assumed that fmu-sim2seis is already present on the environment via komodo.
+    # However, test run uses fmu-sim2seis test data, so it must be cloned directly.
+    sim2seis_version=$(komodo-show-version "fmu-sim2seis")
+    echo "Using fmu-sim2seis version: $sim2seis_version from Komodo release"
+    git clone https://github.com/equinor/fmu-sim2seis.git "${CI_TEST_ROOT}/fmu-sim2seis-repo"
+    pushd "${CI_TEST_ROOT}/fmu-sim2seis-repo"
+    git checkout "$sim2seis_version"
+    popd
+    
+    # Directly copy fmu-sim2seis test setup as it is the simplest way to do a valid run
+    CASE_DIR="${CI_TEST_ROOT}/fmu_sim2seis_example"
+    cp -r "${CI_TEST_ROOT}/fmu-sim2seis-repo/tests/data" "$CASE_DIR"
+
+    pushd "$CASE_DIR" || exit 1
+
+    # repeat setup of fmu-sim2seis test "test_sim2seis_ert"
+
+    # TODO: create the directories (as shown in conftest) and likely run obs creation
+
+    cat >> sim2seis/model/run_sim2seis.ert <<'EOF'
+
+OBS_CONFIG obs.txt
+EOF
+
+    cat > sim2seis/model/obs.txt <<'EOF'
+SEISMIC_OBSERVATION {
+   OBS_FILE=topvolantis--amplitude_full_*.parquet;
+};
+EOF
+
+    ert test_run --disable-monitoring sim2seis/model/run_sim2seis.ert ||
+        (
+            # In case ert fails, print log files if they are there:
+            # cat spe1_out/realization-0/iter-0/STATUS || true
+            # cat spe1_out/realization-0/iter-0/ERROR || true
+            # cat spe1_out/realization-0/iter-0/FLOW.stderr.0 || true
+            # cat spe1_out/realization-0/iter-0/FLOW.stdout.0 || true
+            cat logs/ert-log* || true
+            exit 1
+        )
+    STATUS=$?
+    popd || exit 1
+    return "$STATUS"
+}
 
 start_tests() {
     export NO_PROXY=localhost,127.0.0.1
@@ -115,6 +161,9 @@ start_tests() {
       return $return_code_ert_scheduler_tests
     elif [ "$CI_SUBSYSTEM_TEST" == "opm-integration" ]; then
       run_ert_with_opm
+      return $?
+    elif [ "$CI_SUBSYSTEM_TEST" == "fmu-sim2seis-integration" ]; then
+      run_ert_with_sim2seis_integration
       return $?
     fi
 
