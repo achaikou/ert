@@ -92,6 +92,21 @@ run_everest_eightcells_test() {
     # repeat setup of fmu-sim2seis test "test_sim2seis_ert"
 
     # TODO: create the directories (as shown in conftest) and likely run obs creation
+    
+    # run the script from the copied repo itself
+
+    python3 - <<'PYTHON_EOF'
+import yaml
+
+config_file = "sim2seis/model/sim2seis_config.yml"
+with open(config_file) as f:
+    config = yaml.safe_load(f)
+config["test_run"] = True
+with open(config_file, "w") as f:
+    yaml.safe_dump(config, f)
+PYTHON_EOF
+
+    sh "${CI_TEST_ROOT}/fmu-sim2seis-repo/Scripts/cli_run.sh"
 
     cat >> ert/model/run_sim2seis.ert <<'EOF'
 
@@ -100,7 +115,7 @@ EOF
 
     cat > ert/model/obs.txt <<'EOF'
 SEISMIC_OBSERVATION {
-   OBS_FILE=topvolantis--amplitude_full_*.parquet;
+  OBS_FILE=../../share/preprocessed/tables/topvolantis--amplitude_full_*.parquet;
 };
 EOF
 
