@@ -128,7 +128,7 @@ EOF
 
     cat > ert/model/obs.txt <<'EOF'
 SEISMIC_OBSERVATION {
-  OBS_FILE=../../ert/input/preprocessed/seismic/topvolantis--amplitude_full_*.parquet;
+  OBS_FILE=../../ert/input/preprocessed/seismic/volantis--amplitude_full_*.parquet;
 };
 EOF
 
