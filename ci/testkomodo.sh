@@ -90,7 +90,7 @@ run_ert_with_sim2seis_integration() {
 
     pushd "$CASE_DIR" || exit 1
 
-    # repeat tes setup from "tests/conftest.py"
+    # repeat test setup from "tests/conftest.py"
     mkdir -p \
         share/preprocessed/cubes \
         share/results/cubes \
@@ -112,7 +112,8 @@ with open(config_file, "w") as f:
     yaml.safe_dump(config, f)
 PYTHON_EOF
 
-    # directly generate observation data for ert and print file names/locations for easier debug
+    # directly generate observation data for ert, print file names/locations for easier
+    # debug and update ert configuration with generated obs data
     sim2seis_observed_data \
         -f sim2seis/model/sim2seis_config.yml \
         -g fmuconfig/output/global_variables.yml \
@@ -131,11 +132,8 @@ SEISMIC_OBSERVATION {
 };
 EOF
 
-    #run fmu-sim2seis test "test_sim2seis_ert" but with update
-    sed -i 's/^NUM_REALIZATIONS[[:space:]]\+1$/NUM_REALIZATIONS 2/' ert/model/run_sim2seis.ert
-    grep -n NUM_REALIZATIONS ert/model/run_sim2seis.ert
-    ert es_mda --single-update --disable-monitoring ert/model/run_sim2seis.ert ||
-    #ert test_run --disable-monitoring ert/model/run_sim2seis.ert ||
+    #run as in fmu-sim2seis test "test_sim2seis_ert"
+    ert test_run --disable-monitoring ert/model/run_sim2seis.ert ||
         (
             cat logs/ert-log* || true
             exit 1
