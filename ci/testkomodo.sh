@@ -106,7 +106,7 @@ with open(config_file, "w") as f:
     yaml.safe_dump(config, f)
 PYTHON_EOF
 
-    sh "${CI_TEST_ROOT}/fmu-sim2seis-repo/Scripts/cli_run.sh"
+    sim2seis_observed_data -f sim2seis/model/sim2seis_config.yml -g fmuconfig/output/global_variables.yml -o HIST -v true
 
     cat >> ert/model/run_sim2seis.ert <<'EOF'
 
