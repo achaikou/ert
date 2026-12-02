@@ -93,18 +93,18 @@ run_everest_eightcells_test() {
 
     # TODO: create the directories (as shown in conftest) and likely run obs creation
 
-    cat >> sim2seis/model/run_sim2seis.ert <<'EOF'
+    cat >> ert/model/run_sim2seis.ert <<'EOF'
 
 OBS_CONFIG obs.txt
 EOF
 
-    cat > sim2seis/model/obs.txt <<'EOF'
+    cat > ert/model/obs.txt <<'EOF'
 SEISMIC_OBSERVATION {
    OBS_FILE=topvolantis--amplitude_full_*.parquet;
 };
 EOF
 
-    ert test_run --disable-monitoring sim2seis/model/run_sim2seis.ert ||
+    ert test_run --disable-monitoring ert/model/run_sim2seis.ert ||
         (
             # In case ert fails, print log files if they are there:
             # cat spe1_out/realization-0/iter-0/STATUS || true
