@@ -114,7 +114,7 @@ PYTHON_EOF
         sim2seis/output/pem \
         sim2seis/input/pem
 
-    #cp share/preprocessed/cubes/test_data/seismic--*.segy share/preprocessed/cubes/
+    cp share/preprocessed/cubes/test_data/seismic--*.segy share/preprocessed/cubes/
 
     sim2seis_observed_data -f sim2seis/model/sim2seis_config.yml -g fmuconfig/output/global_variables.yml -o HIST -v true
 
