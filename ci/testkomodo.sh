@@ -95,16 +95,26 @@ run_everest_eightcells_test() {
     
     # run the script from the copied repo itself
 
-    python3 - <<'PYTHON_EOF'
-import yaml
+#     python3 - <<'PYTHON_EOF'
+# import yaml
 
-config_file = "sim2seis/model/sim2seis_config.yml"
-with open(config_file) as f:
-    config = yaml.safe_load(f)
-config["test_run"] = True
-with open(config_file, "w") as f:
-    yaml.safe_dump(config, f)
-PYTHON_EOF
+# config_file = "sim2seis/model/sim2seis_config.yml"
+# with open(config_file) as f:
+#     config = yaml.safe_load(f)
+# config["test_run"] = True
+# with open(config_file, "w") as f:
+#     yaml.safe_dump(config, f)
+# PYTHON_EOF
+
+    mkdir -p \
+        share/preprocessed/cubes \
+        share/results/cubes \
+        share/results/pickle_files \
+        share/results/tables \
+        sim2seis/output/pem \
+        sim2seis/input/pem
+
+    #cp share/preprocessed/cubes/test_data/seismic--*.segy share/preprocessed/cubes/
 
     sim2seis_observed_data -f sim2seis/model/sim2seis_config.yml -g fmuconfig/output/global_variables.yml -o HIST -v true
 
