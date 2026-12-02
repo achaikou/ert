@@ -118,6 +118,9 @@ PYTHON_EOF
 
     sim2seis_observed_data -f sim2seis/model/sim2seis_config.yml -g fmuconfig/output/global_variables.yml -o HIST -v true
 
+    # print where we have the data
+    find share ert/input -maxdepth 5 -print | sort
+
     cat >> ert/model/run_sim2seis.ert <<'EOF'
 
 OBS_CONFIG obs.txt
@@ -125,7 +128,7 @@ EOF
 
     cat > ert/model/obs.txt <<'EOF'
 SEISMIC_OBSERVATION {
-  OBS_FILE=../../share/preprocessed/tables/topvolantis--amplitude_full_*.parquet;
+  OBS_FILE=../../ert/input/preprocessed/seismic/topvolantis--amplitude_full_*.parquet;
 };
 EOF
 
