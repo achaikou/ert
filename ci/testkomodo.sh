@@ -72,8 +72,9 @@ run_everest_eightcells_test() {
 
     return $STATUS
 }
-  
-  run_ert_with_sim2seis_integration() {
+
+
+run_ert_with_sim2seis_integration() {
     # It is assumed that fmu-sim2seis is already present on the environment via komodo.
     # However, test run uses fmu-sim2seis test data, so it must be cloned directly.
     sim2seis_version=$(komodo-show-version "fmu-sim2seis")
@@ -89,11 +90,16 @@ run_everest_eightcells_test() {
 
     pushd "$CASE_DIR" || exit 1
 
-    # repeat setup of fmu-sim2seis test "test_sim2seis_ert"
+    # repeat tes setup from "tests/conftest.py"
+    mkdir -p \
+        share/preprocessed/cubes \
+        share/results/cubes \
+        share/results/pickle_files \
+        share/results/tables \
+        sim2seis/output/pem \
+        sim2seis/input/pem
 
-    # TODO: create the directories (as shown in conftest) and likely run obs creation
-    
-    # run the script from the copied repo itself
+    cp share/preprocessed/cubes/test_data/seismic--*.segy share/preprocessed/cubes/
 
     python3 - <<'PYTHON_EOF'
 import yaml
@@ -106,19 +112,12 @@ with open(config_file, "w") as f:
     yaml.safe_dump(config, f)
 PYTHON_EOF
 
-    mkdir -p \
-        share/preprocessed/cubes \
-        share/results/cubes \
-        share/results/pickle_files \
-        share/results/tables \
-        sim2seis/output/pem \
-        sim2seis/input/pem
-
-    cp share/preprocessed/cubes/test_data/seismic--*.segy share/preprocessed/cubes/
-
-    sim2seis_observed_data -f sim2seis/model/sim2seis_config.yml -g fmuconfig/output/global_variables.yml -o HIST -v true
-
-    # print where we have the data
+    # directly generate observation data for ert and print file names/locations for easier debug
+    sim2seis_observed_data \
+        -f sim2seis/model/sim2seis_config.yml \
+        -g fmuconfig/output/global_variables.yml \
+        -o HIST \
+        -v true
     find share ert/input -maxdepth 5 -print | sort
 
     cat >> ert/model/run_sim2seis.ert <<'EOF'
@@ -132,13 +131,12 @@ SEISMIC_OBSERVATION {
 };
 EOF
 
-    ert test_run --disable-monitoring ert/model/run_sim2seis.ert ||
+    #run fmu-sim2seis test "test_sim2seis_ert" but with update
+    sed -i 's/^NUM_REALIZATIONS[[:space:]]\+1$/NUM_REALIZATIONS 2/' ert/model/run_sim2seis.ert
+    grep -n NUM_REALIZATIONS ert/model/run_sim2seis.ert
+    ert es_mda --single-update --disable-monitoring ert/model/run_sim2seis.ert ||
+    #ert test_run --disable-monitoring ert/model/run_sim2seis.ert ||
         (
-            # In case ert fails, print log files if they are there:
-            # cat spe1_out/realization-0/iter-0/STATUS || true
-            # cat spe1_out/realization-0/iter-0/ERROR || true
-            # cat spe1_out/realization-0/iter-0/FLOW.stderr.0 || true
-            # cat spe1_out/realization-0/iter-0/FLOW.stdout.0 || true
             cat logs/ert-log* || true
             exit 1
         )
